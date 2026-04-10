@@ -54,6 +54,9 @@ namespace IManager.Web.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DocumentNumber")
+                        .IsUnique();
+
                     b.ToTable("Companies");
                 });
 
@@ -323,6 +326,7 @@ namespace IManager.Web.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")
+                        .IsUnique()
                         .HasDatabaseName("EmailIndex");
 
                     b.HasIndex("NormalizedUserName")
@@ -378,6 +382,9 @@ namespace IManager.Web.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CompanyId");
+
+                    b.HasIndex("DocumentNumber")
+                        .IsUnique();
 
                     b.HasIndex("JobTitleId");
 
