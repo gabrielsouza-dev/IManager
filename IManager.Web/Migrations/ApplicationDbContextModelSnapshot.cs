@@ -17,7 +17,7 @@ namespace IManager.Web.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -320,7 +320,11 @@ namespace IManager.Web.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EmployeeId");
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("EmployeeId", "Date")
+                        .IsUnique()
+                        .HasFilter("\"IsCurrent\" = true");
 
                     b.ToTable("TimeEntries");
                 });
@@ -647,7 +651,14 @@ namespace IManager.Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("IManager.Web.Domain.Entities.TimeTrackings.TimeEntry", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Employee");
+
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("IManager.Web.Domain.Entities.Users.UserProfile", b =>
