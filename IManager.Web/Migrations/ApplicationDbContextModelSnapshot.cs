@@ -48,6 +48,9 @@ namespace IManager.Web.Migrations
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("LegalName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -62,6 +65,8 @@ namespace IManager.Web.Migrations
 
                     b.HasIndex("DocumentNumber")
                         .IsUnique();
+
+                    b.HasIndex("LastModifierId");
 
                     b.ToTable("Companies");
                 });
@@ -87,6 +92,9 @@ namespace IManager.Web.Migrations
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -95,6 +103,8 @@ namespace IManager.Web.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CompanyId");
+
+                    b.HasIndex("LastModifierId");
 
                     b.ToTable("Departments");
                 });
@@ -132,6 +142,9 @@ namespace IManager.Web.Migrations
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -140,6 +153,8 @@ namespace IManager.Web.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("DepartmentId");
+
+                    b.HasIndex("LastModifierId");
 
                     b.ToTable("JobTitles");
                 });
@@ -165,6 +180,9 @@ namespace IManager.Web.Migrations
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateOnly>("PeriodEnd")
                         .HasColumnType("date");
 
@@ -174,6 +192,8 @@ namespace IManager.Web.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CompanyId");
+
+                    b.HasIndex("LastModifierId");
 
                     b.ToTable("Payrolls");
                 });
@@ -214,6 +234,9 @@ namespace IManager.Web.Migrations
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid");
+
                     b.Property<decimal>("NetSalary")
                         .HasColumnType("numeric");
 
@@ -239,6 +262,8 @@ namespace IManager.Web.Migrations
 
                     b.HasIndex("EmployeeId");
 
+                    b.HasIndex("LastModifierId");
+
                     b.HasIndex("PayrollId");
 
                     b.ToTable("Payslips");
@@ -262,6 +287,9 @@ namespace IManager.Web.Migrations
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("TimeEntryId")
                         .HasColumnType("uuid");
 
@@ -273,6 +301,8 @@ namespace IManager.Web.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LastModifierId");
 
                     b.HasIndex("TimeEntryId");
 
@@ -309,6 +339,9 @@ namespace IManager.Web.Migrations
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid");
 
@@ -319,6 +352,8 @@ namespace IManager.Web.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("LastModifierId");
 
                     b.HasIndex("ParentId");
 
@@ -434,6 +469,9 @@ namespace IManager.Web.Migrations
                     b.Property<DateTime?>("LastModified")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasColumnType("text");
@@ -446,6 +484,8 @@ namespace IManager.Web.Migrations
                         .IsUnique();
 
                     b.HasIndex("JobTitleId");
+
+                    b.HasIndex("LastModifierId");
 
                     b.ToTable("UserProfiles");
                 });
@@ -580,6 +620,16 @@ namespace IManager.Web.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("IManager.Web.Domain.Entities.Companies.Company", b =>
+                {
+                    b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
+                        .WithMany()
+                        .HasForeignKey("LastModifierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("LastModifier");
+                });
+
             modelBuilder.Entity("IManager.Web.Domain.Entities.Companies.Department", b =>
                 {
                     b.HasOne("IManager.Web.Domain.Entities.Companies.Company", "Company")
@@ -588,7 +638,14 @@ namespace IManager.Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
+                        .WithMany()
+                        .HasForeignKey("LastModifierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Company");
+
+                    b.Navigation("LastModifier");
                 });
 
             modelBuilder.Entity("IManager.Web.Domain.Entities.Companies.JobTitle", b =>
@@ -599,7 +656,14 @@ namespace IManager.Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
+                        .WithMany()
+                        .HasForeignKey("LastModifierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Department");
+
+                    b.Navigation("LastModifier");
                 });
 
             modelBuilder.Entity("IManager.Web.Domain.Entities.Payrolls.Payroll", b =>
@@ -610,7 +674,14 @@ namespace IManager.Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
+                        .WithMany()
+                        .HasForeignKey("LastModifierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Company");
+
+                    b.Navigation("LastModifier");
                 });
 
             modelBuilder.Entity("IManager.Web.Domain.Entities.Payrolls.Payslip", b =>
@@ -621,6 +692,11 @@ namespace IManager.Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
+                        .WithMany()
+                        .HasForeignKey("LastModifierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("IManager.Web.Domain.Entities.Payrolls.Payroll", "Payroll")
                         .WithMany("Payslips")
                         .HasForeignKey("PayrollId")
@@ -629,16 +705,25 @@ namespace IManager.Web.Migrations
 
                     b.Navigation("Employee");
 
+                    b.Navigation("LastModifier");
+
                     b.Navigation("Payroll");
                 });
 
             modelBuilder.Entity("IManager.Web.Domain.Entities.TimeTrackings.TimeCheck", b =>
                 {
+                    b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
+                        .WithMany()
+                        .HasForeignKey("LastModifierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("IManager.Web.Domain.Entities.TimeTrackings.TimeEntry", "TimeEntry")
                         .WithMany("Checks")
                         .HasForeignKey("TimeEntryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("LastModifier");
 
                     b.Navigation("TimeEntry");
                 });
@@ -651,12 +736,19 @@ namespace IManager.Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
+                        .WithMany()
+                        .HasForeignKey("LastModifierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("IManager.Web.Domain.Entities.TimeTrackings.TimeEntry", "Parent")
                         .WithMany()
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Employee");
+
+                    b.Navigation("LastModifier");
 
                     b.Navigation("Parent");
                 });
@@ -681,9 +773,16 @@ namespace IManager.Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
+                        .WithMany()
+                        .HasForeignKey("LastModifierId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Company");
 
                     b.Navigation("JobTitle");
+
+                    b.Navigation("LastModifier");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
