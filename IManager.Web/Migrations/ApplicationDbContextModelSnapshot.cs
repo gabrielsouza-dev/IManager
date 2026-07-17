@@ -168,6 +168,12 @@ namespace IManager.Web.Migrations
                     b.Property<Guid>("CompanyId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CompanyId1")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Competence")
+                        .HasColumnType("date");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -191,9 +197,12 @@ namespace IManager.Web.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CompanyId");
+                    b.HasIndex("CompanyId1");
 
                     b.HasIndex("LastModifierId");
+
+                    b.HasIndex("CompanyId", "Competence")
+                        .IsUnique();
 
                     b.ToTable("Payrolls");
                 });
@@ -345,6 +354,9 @@ namespace IManager.Web.Migrations
                     b.Property<Guid?>("ParentId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("PayslipId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("RejectionReason")
                         .HasColumnType("text");
 
@@ -356,6 +368,8 @@ namespace IManager.Web.Migrations
                     b.HasIndex("LastModifierId");
 
                     b.HasIndex("ParentId");
+
+                    b.HasIndex("PayslipId");
 
                     b.HasIndex("EmployeeId", "Date")
                         .IsUnique()
@@ -669,10 +683,14 @@ namespace IManager.Web.Migrations
             modelBuilder.Entity("IManager.Web.Domain.Entities.Payrolls.Payroll", b =>
                 {
                     b.HasOne("IManager.Web.Domain.Entities.Companies.Company", "Company")
-                        .WithMany("Payrolls")
+                        .WithMany()
                         .HasForeignKey("CompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("IManager.Web.Domain.Entities.Companies.Company", null)
+                        .WithMany("Payrolls")
+                        .HasForeignKey("CompanyId1");
 
                     b.HasOne("IManager.Web.Domain.Entities.Users.User", "LastModifier")
                         .WithMany()
@@ -700,7 +718,7 @@ namespace IManager.Web.Migrations
                     b.HasOne("IManager.Web.Domain.Entities.Payrolls.Payroll", "Payroll")
                         .WithMany("Payslips")
                         .HasForeignKey("PayrollId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Employee");
@@ -746,11 +764,18 @@ namespace IManager.Web.Migrations
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("IManager.Web.Domain.Entities.Payrolls.Payslip", "Payslip")
+                        .WithMany("TimeEntries")
+                        .HasForeignKey("PayslipId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Employee");
 
                     b.Navigation("LastModifier");
 
                     b.Navigation("Parent");
+
+                    b.Navigation("Payslip");
                 });
 
             modelBuilder.Entity("IManager.Web.Domain.Entities.Users.UserProfile", b =>
@@ -858,6 +883,11 @@ namespace IManager.Web.Migrations
             modelBuilder.Entity("IManager.Web.Domain.Entities.Payrolls.Payroll", b =>
                 {
                     b.Navigation("Payslips");
+                });
+
+            modelBuilder.Entity("IManager.Web.Domain.Entities.Payrolls.Payslip", b =>
+                {
+                    b.Navigation("TimeEntries");
                 });
 
             modelBuilder.Entity("IManager.Web.Domain.Entities.TimeTrackings.TimeEntry", b =>
