@@ -136,6 +136,9 @@ namespace IManager.Web.Migrations
                     b.Property<bool>("IsHazard")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsTimeBank")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsUnhealthy")
                         .HasColumnType("boolean");
 
@@ -228,7 +231,7 @@ namespace IManager.Web.Migrations
                     b.Property<decimal>("GrossSalary")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("HazardPay")
+                    b.Property<decimal>("HazardAdditionals")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("INSSDeduction")
@@ -249,22 +252,37 @@ namespace IManager.Web.Migrations
                     b.Property<decimal>("NetSalary")
                         .HasColumnType("numeric");
 
+                    b.Property<decimal>("NightShiftAdditionals")
+                        .HasColumnType("numeric");
+
+                    b.Property<TimeSpan>("NightShiftHours")
+                        .HasColumnType("interval");
+
                     b.Property<decimal>("OtherDeductions")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("OvertimeAdditionals")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<TimeSpan>("OvertimeHours")
+                        .HasColumnType("interval");
+
                     b.Property<Guid>("PayrollId")
                         .HasColumnType("uuid");
+
+                    b.Property<TimeSpan>("RegularHours")
+                        .HasColumnType("interval");
+
+                    b.Property<decimal>("RegularSalary")
+                        .HasColumnType("numeric");
 
                     b.Property<decimal>("TotalDeductions")
                         .HasColumnType("numeric");
 
-                    b.Property<decimal>("TotalEarnings")
+                    b.Property<decimal>("TotalExtraEarnings")
                         .HasColumnType("numeric");
 
-                    b.Property<decimal>("UnhealthyPay")
+                    b.Property<decimal>("UnhealthyAdditionals")
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
