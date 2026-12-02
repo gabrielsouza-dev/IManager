@@ -460,3 +460,84 @@ button:disabled {
         background-color: #e6ecff;
         color: #1a1a2e;
     }
+
+
+/* Landing page: ocupa a altura da tela sem rolagem em computador */
+.main-content:has(.landing) {
+    display: flex;
+    padding: 1rem 0;
+}
+
+    .main-content:has(.landing) main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 0 !important;
+    }
+
+.landing {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+@media (max-width: 575.98px) {
+    .landing-hero {
+        padding: 2.5rem 0.5rem 2rem;
+    }
+
+    .landing-app {
+        padding: 1.5rem;
+    }
+
+    .landing-app-link {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Funcionalidades em carrossel (deslizar para o lado) */
+    .landing-features {
+        flex-wrap: nowrap;
+        margin-right: 0;
+        margin-left: 0;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+        .landing-features::-webkit-scrollbar {
+            display: none;
+        }
+
+        .landing-features > * {
+            flex: 0 0 78%;
+            scroll-snap-align: start;
+        }
+}
+
+@media (min-width: 992px) {
+    .landing-hero {
+        padding: clamp(1rem, 5vh, 3.5rem) 1rem clamp(0.75rem, 4vh, 2.5rem);
+    }
+
+    .landing-title {
+        font-size: clamp(2rem, 6.5vh, 3.25rem);
+    }
+
+    .landing-subtitle {
+        margin-bottom: clamp(1rem, 3vh, 2rem);
+    }
+
+    .landing-section {
+        padding: clamp(0.5rem, 2.5vh, 1.5rem) 0;
+    }
+
+    .landing-feature {
+        padding: clamp(0.75rem, 2.5vh, 1.5rem) 0.5rem;
+    }
+
+    .landing-app {
+        padding: clamp(1rem, 3vh, 2rem) 2rem;
+    }
+}

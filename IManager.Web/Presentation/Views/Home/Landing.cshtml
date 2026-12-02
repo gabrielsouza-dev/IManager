@@ -2,20 +2,22 @@
     ViewData["Title"] = "Início";
 }
 
+<div class="landing">
+
 @* Hero *@
 <section class="landing-hero text-center">
     <span class="landing-eyebrow">Gestão de pessoas</span>
     <h1 class="landing-title">Da batida de ponto<br />ao holerite, <span>sem atrito</span>.</h1>
     <p class="landing-subtitle">O IManager reúne a estrutura da empresa, o registro de ponto e a folha de pagamento em uma única plataforma, para o RH decidir com clareza.</p>
-    <div class="d-flex flex-wrap justify-content-center gap-2">
+    <div class="d-grid d-sm-flex justify-content-sm-center gap-2">
         <a asp-controller="Account" asp-action="Login" class="btn btn-primary px-4">Entrar</a>
-        <a href="/demo-logins" class="btn btn-outline-secondary px-4">Ver demonstração</a>
+        <a href="/demo-logins" class="btn btn-secondary px-4">Ver demonstração</a>
     </div>
 </section>
 
 @* Funcionalidades *@
 <section class="landing-section">
-    <div class="row g-4">
+    <div class="row g-4 landing-features">
         @{
             var features = new[]
             {
@@ -49,3 +51,5 @@
         <a href="#" class="landing-app-link">Baixar o app</a>
     </div>
 </section>
+
+</div>
