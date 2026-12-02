@@ -8,8 +8,12 @@ namespace IManager.Web.Presentation.Controllers;
 [Authorize]
 public class HomeController : Controller
 {
+    [AllowAnonymous]
     public IActionResult Index()
     {
+        if (!User.Identity!.IsAuthenticated)
+            return View("Landing");
+
         return View();
     }
 

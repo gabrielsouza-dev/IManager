@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Início";
+}
+
+@* Hero *@
+<section class="text-center py-5">
+    <h1 class="fw-semibold mb-3">Gestão de RH em um só lugar</h1>
+    <p class="text-muted mb-4">Título e descrição de apresentação do IManager.</p>
+    <a asp-controller="Account" asp-action="Login" class="btn btn-primary me-2">Entrar</a>
+    <a href="/demo-logins" class="btn btn-outline-secondary">Ver demonstração</a>
+</section>
+
+@* Funcionalidades *@
+<section class="py-4">
+    <h2 class="h4 text-center mb-4">Funcionalidades</h2>
+    <div class="row g-3">
+        @foreach (var item in new[] { "Setores e cargos", "Controle de ponto", "Folha de pagamento", "Holerites" })
+        {
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="border rounded bg-white shadow-sm p-4 h-100 text-center">
+                    <h3 class="h6 mb-2">@item</h3>
+                    <p class="text-muted small mb-0">Descrição curta da funcionalidade.</p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@* Como funciona *@
+<section class="py-4">
+    <h2 class="h4 text-center mb-4">Como funciona</h2>
+    <div class="row g-3">
+        @for (var i = 1; i <= 3; i++)
+        {
+            <div class="col-12 col-md-4">
+                <div class="border rounded bg-white shadow-sm p-4 h-100 text-center">
+                    <div class="fw-semibold text-primary mb-2">@i</div>
+                    <p class="text-muted small mb-0">Descrição curta do passo.</p>
+                </div>
+            </div>
+        }
+    </div>
+</section>
