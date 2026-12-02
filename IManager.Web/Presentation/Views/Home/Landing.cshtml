@@ -3,41 +3,49 @@
 }
 
 @* Hero *@
-<section class="text-center py-5">
-    <h1 class="fw-semibold mb-3">Gestão de RH em um só lugar</h1>
-    <p class="text-muted mb-4">Título e descrição de apresentação do IManager.</p>
-    <a asp-controller="Account" asp-action="Login" class="btn btn-primary me-2">Entrar</a>
-    <a href="/demo-logins" class="btn btn-outline-secondary">Ver demonstração</a>
+<section class="landing-hero text-center">
+    <span class="landing-eyebrow">Gestão de pessoas</span>
+    <h1 class="landing-title">Da batida de ponto<br />ao holerite, <span>sem atrito</span>.</h1>
+    <p class="landing-subtitle">O IManager reúne a estrutura da empresa, o registro de ponto e a folha de pagamento em uma única plataforma, para o RH decidir com clareza.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary px-4">Entrar</a>
+        <a href="/demo-logins" class="btn btn-outline-secondary px-4">Ver demonstração</a>
+    </div>
 </section>
 
 @* Funcionalidades *@
-<section class="py-4">
-    <h2 class="h4 text-center mb-4">Funcionalidades</h2>
-    <div class="row g-3">
-        @foreach (var item in new[] { "Setores e cargos", "Controle de ponto", "Folha de pagamento", "Holerites" })
+<section class="landing-section">
+    <div class="row g-4">
+        @{
+            var features = new[]
+            {
+                ("01", "Estrutura e custos", "Empresas, setores e cargos organizados, com o custo de pessoal sempre à vista."),
+                ("02", "Registro de ponto", "Batidas registradas pelo app, ajustes com aprovação e histórico de auditoria."),
+                ("03", "Folha de pagamento", "Folha gerada por competência, a partir das horas apuradas de cada colaborador."),
+                ("04", "Holerites", "Holerite em PDF disponível para cada colaborador, a qualquer momento.")
+            };
+        }
+        @foreach (var (number, title, text) in features)
         {
             <div class="col-12 col-sm-6 col-lg-3">
-                <div class="border rounded bg-white shadow-sm p-4 h-100 text-center">
-                    <h3 class="h6 mb-2">@item</h3>
-                    <p class="text-muted small mb-0">Descrição curta da funcionalidade.</p>
+                <div class="landing-feature">
+                    <span class="landing-feature-number">@number</span>
+                    <h2 class="landing-feature-title">@title</h2>
+                    <p class="landing-feature-text">@text</p>
                 </div>
             </div>
         }
     </div>
 </section>
 
-@* Como funciona *@
-<section class="py-4">
-    <h2 class="h4 text-center mb-4">Como funciona</h2>
-    <div class="row g-3">
-        @for (var i = 1; i <= 3; i++)
-        {
-            <div class="col-12 col-md-4">
-                <div class="border rounded bg-white shadow-sm p-4 h-100 text-center">
-                    <div class="fw-semibold text-primary mb-2">@i</div>
-                    <p class="text-muted small mb-0">Descrição curta do passo.</p>
-                </div>
-            </div>
-        }
+@* Aplicativo de registro de ponto *@
+<section class="landing-section">
+    <div class="landing-app">
+        <div>
+            <h2 class="landing-app-title">Registre o ponto de onde estiver</h2>
+            <p class="landing-app-text">O IMark funciona em várias plataformas e envia cada batida direto para a folha, sem planilhas.</p>
+        </div>
+        @* TODO: trocar pelo link real do aplicativo (ou pelos cards por plataforma). *@
+        <a href="#" class="landing-app-link">Baixar o app</a>
     </div>
 </section>
