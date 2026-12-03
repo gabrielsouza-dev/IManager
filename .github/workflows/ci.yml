@@ -106,17 +106,25 @@ jobs:
           done
           echo "::error::Timeout esperando a aplicação subir"; exit 1
 
-      - name: Check login page
+      # Cada rota deve responder com o status esperado; se falhar, mostra o erro e o corpo da resposta.
+      - name: Check endpoints
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/Account/Login)
-          echo "GET /Account/Login -> $code"
-          test "$code" = "200"
-
-      - name: Check home redirects to login
-        run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/)
-          echo "GET / -> $code"
-          test "$code" = "302"
+          failed=0
+          check() {
+            path="$1"; expected="$2"
+            code=$(curl -s -o body.tmp -w '%{http_code}' "http://localhost:8080$path")
+            echo "GET $path -> $code (esperado $expected)"
+            if [ "$code" != "$expected" ]; then
+              echo "::error title=Smoke test::GET $path retornou $code, esperado $expected"
+              head -c 2000 body.tmp; echo
+              failed=1
+            fi
+          }
+          check /Account/Login 200
+          check / 200
+          check /demo-logins 200
+          check /api/demo-logins 200
+          exit $failed
 
       - name: App log
         if: always()
