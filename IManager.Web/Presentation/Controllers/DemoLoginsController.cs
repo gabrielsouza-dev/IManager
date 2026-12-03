@@ -25,4 +25,13 @@ public class DemoLoginsController : Controller
         var model = await _demoLoginService.GetDemoLoginsAsync();
         return View(model);
     }
+
+    // GET: /api/demo-logins
+    [HttpGet("api/demo-logins")]
+    public async Task<IActionResult> GetJson()
+    {
+        // mesmos dados da página, em JSON, para o IMark consumir
+        var model = await _demoLoginService.GetDemoLoginsAsync();
+        return Ok(model);
+    }
 }
