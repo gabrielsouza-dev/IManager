@@ -1,4 +1,5 @@
 ﻿using IManager.Web.Application.Services;
+using IManager.Web.Domain.Consts;
 using IManager.Web.Domain.Entities.Users;
 using IManager.Web.Shared.Requests;
 using Microsoft.AspNetCore.Authorization;
@@ -31,6 +32,10 @@ public class AuthApiController : ControllerBase
 
         var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
         if (!result.Succeeded) return Unauthorized();
+
+        // só funcionário usa o IMark
+        if (!await _userManager.IsInRoleAsync(user, Role.User))
+            return StatusCode(StatusCodes.Status403Forbidden);
 
         var token = await _jwtTokenService.GenerateTokenAsync(user);
         return Ok(new { token });
