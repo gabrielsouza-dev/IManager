@@ -1,6 +1,9 @@
 ﻿@model LoginViewModel
+@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Login";
+    var imarkDownloadUrl = Configuration["IMark:DownloadUrl"];
+    var imarkWebUrl = Configuration["IMark:WebUrl"];
 }
 <div class="row justify-content-center mt-5">
     <div class="col-md-4">
@@ -27,6 +30,25 @@
         <div class="text-center mt-3">
             <a href="/demo-logins" class="small text-muted">Ver logins de demonstração</a>
         </div>
+        @if (!string.IsNullOrWhiteSpace(imarkDownloadUrl) || !string.IsNullOrWhiteSpace(imarkWebUrl))
+        {
+            <div class="border rounded bg-white shadow-sm p-3 mt-3 d-flex align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="fw-500 small">Use o IMark</div>
+                    <div class="text-muted small">Registre o ponto pelo celular ou computador.</div>
+                </div>
+                <div class="d-flex gap-2">
+                    @if (!string.IsNullOrWhiteSpace(imarkDownloadUrl))
+                    {
+                        <a href="@imarkDownloadUrl" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">Baixar</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(imarkWebUrl))
+                    {
+                        <a href="@imarkWebUrl" target="_blank" rel="noopener" class="btn btn-primary btn-sm text-nowrap">Versão web</a>
+                    }
+                </div>
+            </div>
+        }
         @if (!ViewData.ModelState.IsValid)
         {
             <div class="alert alert-danger mt-3 small">

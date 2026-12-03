@@ -1,5 +1,8 @@
+@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Início";
+    var imarkDownloadUrl = Configuration["IMark:DownloadUrl"];
+    var imarkWebUrl = Configuration["IMark:WebUrl"];
 }
 
 <div class="landing">
@@ -41,15 +44,26 @@
 </section>
 
 @* Aplicativo de registro de ponto *@
-<section class="landing-section">
-    <div class="landing-app">
-        <div>
-            <h2 class="landing-app-title">Registre o ponto de onde estiver</h2>
-            <p class="landing-app-text">O IMark funciona em várias plataformas e envia cada batida direto para a folha, sem planilhas.</p>
+@if (!string.IsNullOrWhiteSpace(imarkDownloadUrl) || !string.IsNullOrWhiteSpace(imarkWebUrl))
+{
+    <section class="landing-section">
+        <div class="landing-app">
+            <div>
+                <h2 class="landing-app-title">Registre o ponto de onde estiver</h2>
+                <p class="landing-app-text">O IMark funciona em várias plataformas e envia cada batida direto para a folha, sem planilhas.</p>
+            </div>
+            <div class="landing-app-actions">
+                @if (!string.IsNullOrWhiteSpace(imarkDownloadUrl))
+                {
+                    <a href="@imarkDownloadUrl" target="_blank" rel="noopener" class="landing-app-link">Baixar o app</a>
+                }
+                @if (!string.IsNullOrWhiteSpace(imarkWebUrl))
+                {
+                    <a href="@imarkWebUrl" target="_blank" rel="noopener" class="landing-app-link@(!string.IsNullOrWhiteSpace(imarkDownloadUrl) ? " landing-app-link-outline" : "")">Acessar versão web</a>
+                }
+            </div>
         </div>
-        @* TODO: trocar pelo link real do aplicativo (ou pelos cards por plataforma). *@
-        <a href="#" class="landing-app-link">Baixar o app</a>
-    </div>
-</section>
+    </section>
+}
 
 </div>

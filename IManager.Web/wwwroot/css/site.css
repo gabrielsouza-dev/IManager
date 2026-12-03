@@ -461,6 +461,23 @@ button:disabled {
         color: #1a1a2e;
     }
 
+.landing-app-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.landing-app-link-outline {
+    border: 1px solid #ffffff;
+    background-color: transparent;
+    color: #ffffff;
+}
+
+    .landing-app-link-outline:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+    }
+
 
 /* Landing page: ocupa a altura da tela sem rolagem em computador */
 .main-content:has(.landing) {
@@ -491,8 +508,12 @@ button:disabled {
         padding: 1.5rem;
     }
 
-    .landing-app-link {
+    .landing-app-actions {
         width: 100%;
+    }
+
+    .landing-app-link {
+        flex: 1 1 100%;
         text-align: center;
     }
 
