@@ -49,6 +49,10 @@ Sistema de RH para gestão de setores, cargos, folha de pagamento e holerites, c
    DemoProfiles__Users__Staff__FullName=Demo Staff
    DemoProfiles__Users__Staff__DocumentNumber=64429898014
 
+   # IMark: links exibidos na landing e no login (opcionais; sem eles o card não aparece)
+   IMark__DownloadUrl=https://github.com/gabrielsouza-dev/IMark/releases/latest
+   IMark__WebUrl=https://imark.seu-dominio.com
+
    # Email (SMTP)
    Email__Host=smtp.provider.com
    Email__Port=587
