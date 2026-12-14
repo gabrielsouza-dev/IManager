@@ -1,4 +1,5 @@
 ﻿using IManager.Web.Application.Interfaces;
+using IManager.Web.Application.Services;
 using IManager.Web.Domain.Consts;
 using IManager.Web.Presentation.ViewModels.JobTitles;
 using Microsoft.AspNetCore.Authorization;
@@ -141,6 +142,19 @@ public class JobTitlesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    public async Task<IActionResult> _JobTitlesTable([FromQuery] Guid companyId, [FromQuery] string? search, 
+        [FromQuery] ActiveFilter active = ActiveFilter.Active, [FromQuery] int page = 1, 
+        [FromQuery] int pageSize = 10)
+    {
+        search = search == null ? string.Empty : search;
+
+        ViewData["PagedAction"] = nameof(_JobTitlesTable);
+        ViewData["CompanyId"] = companyId;
+
+        var model = await _jobTitleService.GetPagedAsync(search, active, page, pageSize, companyId);
+
+        return PartialView("_JobTitlesTable", model);
+    }
     #region Helpers
     private async Task AddViewBagHierarchyViewModel(CreateJobTitleViewModel model)
     {

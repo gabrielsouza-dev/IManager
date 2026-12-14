@@ -8,7 +8,7 @@
     </div>
 
     <div class="input-group w-25">
-        <select name="active" asp-for="ActiveFilter" class="form-select" onchange="this.form.submit()">
+        <select name="active" asp-for="ActiveFilter" class="form-select" onchange="this.form.requestSubmit()">
             <option value="@ActiveFilter.All">Todos</option>
             <option value="@ActiveFilter.Active">Ativos</option>
             <option value="@ActiveFilter.Inactive">Inativos</option>
@@ -103,7 +103,7 @@
 
             <select name="pageSize"
                     class="form-select w-auto"
-                    onchange="this.form.submit()">
+                    onchange="this.form.requestSubmit()">
                 @foreach (var size in new[] { 10, 25, 50, 100 })
                 {
                     <option value="@size" selected="@(size == Model.PageSize)">
@@ -123,8 +123,9 @@
                 @for (int i = 1; i <= totalPages; i++)
                 {
                     <li class="page-item @(i == Model.Page ? "active" : "")">
-                        <a class="page-link"
-                           asp-action="Index"
+                        <a class="page-link js-ajax"
+                           asp-action="@(ViewData["PagedAction"] ?? "Index")"
+                           asp-route-companyId="@(ViewData["CompanyId"])"
                            asp-route-page="@i"
                            asp-route-pageSize="@pageSize"
                            asp-route-search="@Model.Search"
@@ -137,10 +138,9 @@
 </div>
 
 <script>
-    let selectedId = null;
-    let selectedActive = null;
-
-    document.addEventListener("DOMContentLoaded", function () {
+    (function () {
+        let selectedId = null;
+        let selectedActive = null;
 
         const table = document.getElementById("table");
         const rows = document.querySelectorAll("#table tbody tr");
@@ -182,6 +182,8 @@
         });
 
         document.addEventListener("click", function (e) {
+            if (!table.isConnected) return;
+
             if (!table.contains(e.target)) {
                 clearSelection();
             }
@@ -201,5 +203,5 @@
             if (selectedId)
                 window.location.href = `/JobTitles/Delete/${selectedId}`;
         });
-    });
+    })();
 </script>

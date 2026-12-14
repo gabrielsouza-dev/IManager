@@ -84,4 +84,121 @@
             Voltar
         </a>
     </div>
+
+    <div class="mt-4 btn-group w-100" role="group">
+        <input type="radio" class="btn-check" name="tabs" id="jobtitles" checked>
+        <label class="btn btn-outline-primary" for="jobtitles">
+            Cargos
+        </label>
+
+        <input type="radio" class="btn-check" name="tabs" id="employees">
+        <label class="btn btn-outline-primary" for="employees">
+            Funcionarios
+        </label>
+    </div>
+
+    <div class="mt-3" id="tableContainer"></div>
 </div>
+
+
+<script>
+    const jobtitles = document.getElementById("jobtitles");
+    const employees = document.getElementById("employees");
+    const tableContainer = document.getElementById("tableContainer");
+
+    let currentPage = 1;
+    let currentPageSize = 10;
+
+    function updateTabs() {
+        currentPage = 1;
+        loadTable();
+    }
+
+    function loadTable() {
+        tableContainer.innerHTML = "";
+
+        if (jobtitles.checked) {
+            fetchJobtitles();
+        } else {
+            fetchEmployees();
+        }
+    }
+
+    function fetchJobtitles() {
+        fetch(`/JobTitles/_JobTitlesTable?companyId=@Model.Id&page=${currentPage}&pageSize=${currentPageSize}`)
+            .then(response => response.text())
+            .then(html => {
+                setHtml(html);
+            })
+            .catch(error =>
+                console.error('Error fetching payrolls:', error)
+            );
+    }
+
+    // ajustar fertch ajax employee
+    function fetchEmployees() {
+        fetch(`/Payrolls/_PayrollProcessedTable?competenceDate=${selectedDate}&page=${currentPage}&pageSize=${currentPageSize}`)
+            .then(response => response.text())
+            .then(html => {
+                tableContainer.innerHTML = html;
+            })
+            .catch(error =>
+                console.error('Error fetching payrolls:', error)
+            );
+    }
+
+    // Paginação dos partials (_AjaxPagination)
+    tableContainer.addEventListener("click", function (e) {
+        const link = e.target.closest("a[data-page]");
+        if (!link) return;
+
+        e.preventDefault();
+        currentPage = parseInt(link.dataset.page);
+        loadTable();
+    });
+
+    tableContainer.addEventListener("change", function (e) {
+        const select = e.target.closest("select[data-page-size]");
+        if (!select) return;
+
+        currentPageSize = parseInt(select.value);
+        currentPage = 1;
+        loadTable();
+    });
+
+    jobtitles.addEventListener("change", updateTabs);
+    employees.addEventListener("change", updateTabs);
+
+    loadTable();
+
+    // intercepta click em class js-ajax (botões de paginação) e faz fetch AJAX
+    tableContainer.addEventListener("click", async e => {
+        const link = e.target.closest('a.js-ajax');
+
+        if (!link) return;
+
+        e.preventDefault();
+
+        const r = await fetch(link.href + '&companyId=@Model.Id');
+        setHtml(await r.text());
+    });
+
+    // innerHTML não executa <script>; recria cada um para o partial funcionar
+    function setHtml(html) {
+        tableContainer.innerHTML = html;
+        tableContainer.querySelectorAll("script").forEach(old => {
+            const s = document.createElement("script");
+            s.textContent = old.textContent;
+            old.replaceWith(s);
+        });
+    }
+
+    // Forms do partial (pesquisa, ativo e pageSize) viram AJAX
+    tableContainer.addEventListener("submit", async e => {
+        e.preventDefault();
+        const params = new URLSearchParams(new FormData(e.target));
+        params.set("companyId", "@Model.Id");
+        const r = await fetch(`/JobTitles/_JobTitlesTable?${params}`);
+        setHtml(await r.text());
+    });
+</script>
