@@ -9,69 +9,74 @@
         <h2>Detalhes da Empresa</h2>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-header">
-            <h5 class="mb-0">@Model.TradeName</h5>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">@Model.TradeName</h5>
+                </div>
+
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">CNPJ</dt>
+                        <dd class="col-sm-7">@MaskHelper.MaskCnpj(Model.DocumentNumber)</dd>
+
+                        <dt class="col-sm-5">Razão Social</dt>
+                        <dd class="col-sm-7">@Model.LegalName</dd>
+
+                        <dt class="col-sm-5">Nome Fantasia</dt>
+                        <dd class="col-sm-7">@Model.TradeName</dd>
+
+                        <dt class="col-sm-5">Data de Fundação</dt>
+                        <dd class="col-sm-7">@Model.FoundedAt.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-5">Data de Cadastro</dt>
+                        <dd class="col-sm-7">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-5">Situação</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
+                                @(Model.IsActive ? "Ativa" : "Inativa")
+                            </span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
         </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Informações da Empresa</h5>
+                </div>
 
-        <div class="card-body">
-            <dl class="row">
-                <dt class="col-sm-3">CNPJ</dt>
-                <dd class="col-sm-9">@MaskHelper.MaskCnpj(Model.DocumentNumber)</dd>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Quantidade de Funcionários</dt>
+                        <dd class="col-sm-7">@Model.Info.EmployeeCount</dd>
 
-                <dt class="col-sm-3">Razão Social</dt>
-                <dd class="col-sm-9">@Model.LegalName</dd>
+                        <dt class="col-sm-5">Quantidade de Setores</dt>
+                        <dd class="col-sm-7">@Model.Info.DepartmentCount</dd>
 
-                <dt class="col-sm-3">Nome Fantasia</dt>
-                <dd class="col-sm-9">@Model.TradeName</dd>
+                        <dt class="col-sm-5">Salário Médio</dt>
+                        <dd class="col-sm-7">@Model.Info.AverageSalary.ToString("C")</dd>
 
-                <dt class="col-sm-3">Data de Fundação</dt>
-                <dd class="col-sm-9">@Model.FoundedAt.ToString("dd/MM/yyyy")</dd>
+                        <dt class="col-sm-5">Custo Anual</dt>
+                        <dd class="col-sm-7">@Model.Info.AnnualPayrollCost.ToString("C")</dd>
 
-                <dt class="col-sm-3">Data de Cadastro</dt>
-                <dd class="col-sm-9">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
-
-                <dt class="col-sm-3">Situação</dt>
-                <dd class="col-sm-9">
-                    <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
-                        @(Model.IsActive ? "Ativa" : "Inativa")
-                    </span>
-                </dd>
-            </dl>
-        </div>
-    </div>
-
-    <div class="card shadow-sm mt-4">
-        <div class="card-header">
-            <h5 class="mb-0">Informações da Empresa</h5>
-        </div>
-
-        <div class="card-body">
-            <dl class="row">
-                <dt class="col-sm-3">Quantidade de Funcionários</dt>
-                <dd class="col-sm-9">@Model.Info.EmployeeCount</dd>
-
-                <dt class="col-sm-3">Quantidade de Setores</dt>
-                <dd class="col-sm-9">@Model.Info.DepartmentCount</dd>
-
-                <dt class="col-sm-3">Salário Médio</dt>
-                <dd class="col-sm-9">@Model.Info.AverageSalary.ToString("C")</dd>
-
-                <dt class="col-sm-3">Custo Anual</dt>
-                <dd class="col-sm-9">@Model.Info.AnnualPayrollCost.ToString("C")</dd>
-
-                <dt class="col-sm-3">Último Usuário Cadastrado</dt>
-                <dd class="col-sm-9">
-                    @if (string.IsNullOrWhiteSpace(Model.Info.LastCreatedUser))
-                    {
-                        <span>-</span>
-                    }
-                    else
-                    {
-                        <span>@Model.Info.LastCreatedUser - @Model.Info.LastCreatedDate.ToString("dd/MM/yyyy HH:mm")</span>
-                    }
-                </dd>
-            </dl>
+                        <dt class="col-sm-5">Último Usuário Cadastrado</dt>
+                        <dd class="col-sm-7">
+                            @if (string.IsNullOrWhiteSpace(Model.Info.LastCreatedUser))
+                            {
+                                <span>-</span>
+                            }
+                            else
+                            {
+                                <span>@Model.Info.LastCreatedUser - @Model.Info.LastCreatedDate.ToString("dd/MM/yyyy HH:mm")</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
         </div>
     </div>
 

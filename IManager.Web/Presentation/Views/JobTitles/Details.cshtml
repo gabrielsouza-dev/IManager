@@ -9,69 +9,74 @@
         <h2>Detalhes do Cargo</h2>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-header">
-            <h5 class="mb-0">@Model.Name</h5>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">@Model.Name</h5>
+                </div>
+
+                <div class="card-body">
+                    <dl class="row">
+                        @if (User.IsInRole(Role.Staff))
+                        {
+                            <dt class="col-sm-5">Empresa</dt>
+                            <dd class="col-sm-7">@Model.CompanyTradeName</dd>
+
+                            <dt class="col-sm-5">CNPJ</dt>
+                            <dd class="col-sm-7">@MaskHelper.MaskCnpj(Model.CompanyDocumentNumber)</dd>
+                        }
+
+                        <dt class="col-sm-5">Setor</dt>
+                        <dd class="col-sm-7">@Model.DepartmentName</dd>
+
+                        <dt class="col-sm-5">Nome</dt>
+                        <dd class="col-sm-7">@Model.Name</dd>
+
+                        <dt class="col-sm-5">Perigoso</dt>
+                        <dd class="col-sm-7">@(Model.IsHazard ? "Sim" : "Não")</dd>
+
+                        <dt class="col-sm-5">Insalubre</dt>
+                        <dd class="col-sm-7">@(Model.IsUnhealthy ? "Sim" : "Não")</dd>
+
+                        <dt class="col-sm-5">Comissionado</dt>
+                        <dd class="col-sm-7">@(Model.IsCommissioned ? "Sim" : "Não")</dd>
+
+                        <dt class="col-sm-5">Banco de Horas</dt>
+                        <dd class="col-sm-7">@(Model.IsTimeBank ? "Sim" : "Não")</dd>
+
+                        <dt class="col-sm-5">Horas Diárias</dt>
+                        <dd class="col-sm-7">@Model.DailyHours.ToString(@"hh\:mm")</dd>
+
+                        <dt class="col-sm-5">Situação</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
+                                @(Model.IsActive ? "Ativo" : "Inativo")
+                            </span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
         </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Informações do Cargo</h5>
+                </div>
 
-        <div class="card-body">
-            <dl class="row">
-                @if (User.IsInRole(Role.Staff))
-                {
-                    <dt class="col-sm-3">Empresa</dt>
-                    <dd class="col-sm-9">@Model.CompanyTradeName</dd>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Quantidade de Funcionários</dt>
+                        <dd class="col-sm-7">@Model.Info.EmployeeCount</dd>
 
-                    <dt class="col-sm-3">CNPJ</dt>
-                    <dd class="col-sm-9">@MaskHelper.MaskCnpj(Model.CompanyDocumentNumber)</dd>
-                }
+                        <dt class="col-sm-5">Salário Médio</dt>
+                        <dd class="col-sm-7">@Model.Info.AverageSalary.ToString("C")</dd>
 
-                <dt class="col-sm-3">Setor</dt>
-                <dd class="col-sm-9">@Model.DepartmentName</dd>
-
-                <dt class="col-sm-3">Nome</dt>
-                <dd class="col-sm-9">@Model.Name</dd>
-
-                <dt class="col-sm-3">Perigoso</dt>
-                <dd class="col-sm-9">@(Model.IsHazard ? "Sim" : "Não")</dd>
-
-                <dt class="col-sm-3">Insalubre</dt>
-                <dd class="col-sm-9">@(Model.IsUnhealthy ? "Sim" : "Não")</dd>
-
-                <dt class="col-sm-3">Comissionado</dt>
-                <dd class="col-sm-9">@(Model.IsCommissioned ? "Sim" : "Não")</dd>
-
-                <dt class="col-sm-3">Banco de Horas</dt>
-                <dd class="col-sm-9">@(Model.IsTimeBank ? "Sim" : "Não")</dd>
-
-                <dt class="col-sm-3">Horas Diárias</dt>
-                <dd class="col-sm-9">@Model.DailyHours.ToString(@"hh\:mm")</dd>
-
-                <dt class="col-sm-3">Situação</dt>
-                <dd class="col-sm-9">
-                    <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
-                        @(Model.IsActive ? "Ativo" : "Inativo")
-                    </span>
-                </dd>
-            </dl>
-        </div>
-    </div>
-
-    <div class="card shadow-sm mt-4">
-        <div class="card-header">
-            <h5 class="mb-0">Informações do Cargo</h5>
-        </div>
-
-        <div class="card-body">
-            <dl class="row">
-                <dt class="col-sm-3">Quantidade de Funcionários</dt>
-                <dd class="col-sm-9">@Model.Info.EmployeeCount</dd>
-
-                <dt class="col-sm-3">Salário Médio</dt>
-                <dd class="col-sm-9">@Model.Info.AverageSalary.ToString("C")</dd>
-
-                <dt class="col-sm-3">Custo Total</dt>
-                <dd class="col-sm-9">@Model.Info.TotalCost.ToString("C")</dd>
-            </dl>
+                        <dt class="col-sm-5">Custo Total</dt>
+                        <dd class="col-sm-7">@Model.Info.TotalCost.ToString("C")</dd>
+                    </dl>
+                </div>
+            </div>
         </div>
     </div>
 

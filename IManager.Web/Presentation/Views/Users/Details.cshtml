@@ -9,63 +9,68 @@
         <h2>Detalhes do Usuário</h2>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-header">
-            <h5 class="mb-0">@Model.FullName</h5>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">@Model.FullName</h5>
+                </div>
+
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Nome Completo</dt>
+                        <dd class="col-sm-7">@Model.FullName</dd>
+
+                        <dt class="col-sm-5">CPF</dt>
+                        <dd class="col-sm-7">@MaskHelper.MaskCpf(Model.DocumentNumber)</dd>
+
+                        <dt class="col-sm-5">Data de Nascimento</dt>
+                        <dd class="col-sm-7">@Model.BirthDate.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-5">E-mail</dt>
+                        <dd class="col-sm-7">@Model.Email</dd>
+
+                        <dt class="col-sm-5">Telefone</dt>
+                        <dd class="col-sm-7">@(!string.IsNullOrEmpty(Model.PhoneNumber) ? Model.PhoneNumber : "Não informado")</dd>
+
+                        <dt class="col-sm-5">Perfil</dt>
+                        <dd class="col-sm-7">@Model.Role</dd>
+
+                        <dt class="col-sm-5">Situação</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
+                                @(Model.IsActive ? "Ativo" : "Inativo")
+                            </span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
         </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Informações Profissionais</h5>
+                </div>
 
-        <div class="card-body">
-            <dl class="row">
-                <dt class="col-sm-3">Nome Completo</dt>
-                <dd class="col-sm-9">@Model.FullName</dd>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Empresa</dt>
+                        <dd class="col-sm-7">@Model.Info.CompanyTradeName</dd>
 
-                <dt class="col-sm-3">CPF</dt>
-                <dd class="col-sm-9">@MaskHelper.MaskCpf(Model.DocumentNumber)</dd>
+                        <dt class="col-sm-5">CNPJ da Empresa</dt>
+                        <dd class="col-sm-7">@MaskHelper.MaskCnpj(Model.Info.CompanyDocumentNumber)</dd>
 
-                <dt class="col-sm-3">Data de Nascimento</dt>
-                <dd class="col-sm-9">@Model.BirthDate.ToString("dd/MM/yyyy")</dd>
+                        <dt class="col-sm-5">Setor</dt>
+                        <dd class="col-sm-7">@Model.Info.Department</dd>
 
-                <dt class="col-sm-3">E-mail</dt>
-                <dd class="col-sm-9">@Model.Email</dd>
+                        <dt class="col-sm-5">Cargo</dt>
+                        <dd class="col-sm-7">@Model.Info.JobTitle</dd>
 
-                <dt class="col-sm-3">Telefone</dt>
-                <dd class="col-sm-9">@(!string.IsNullOrEmpty(Model.PhoneNumber) ? Model.PhoneNumber : "Não informado")</dd>
-
-                <dt class="col-sm-3">Perfil</dt>
-                <dd class="col-sm-9">@Model.Role</dd>
-
-                <dt class="col-sm-3">Situação</dt>
-                <dd class="col-sm-9">
-                    <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
-                        @(Model.IsActive ? "Ativo" : "Inativo")
-                    </span>
-                </dd>
-            </dl>
-        </div>
-    </div>
-
-    <div class="card shadow-sm mt-4">
-        <div class="card-header">
-            <h5 class="mb-0">Informações Profissionais</h5>
-        </div>
-
-        <div class="card-body">
-            <dl class="row">
-                <dt class="col-sm-3">Empresa</dt>
-                <dd class="col-sm-9">@Model.Info.CompanyTradeName</dd>
-
-                <dt class="col-sm-3">CNPJ da Empresa</dt>
-                <dd class="col-sm-9">@MaskHelper.MaskCnpj(Model.Info.CompanyDocumentNumber)</dd>
-
-                <dt class="col-sm-3">Setor</dt>
-                <dd class="col-sm-9">@Model.Info.Department</dd>
-
-                <dt class="col-sm-3">Cargo</dt>
-                <dd class="col-sm-9">@Model.Info.JobTitle</dd>
-
-                <dt class="col-sm-3">Salário Base</dt>
-                <dd class="col-sm-9">@MaskHelper.MaskCurrency(Model.BaseSalary)</dd>
-            </dl>
+                        <dt class="col-sm-5">Salário Base</dt>
+                        <dd class="col-sm-7">@MaskHelper.MaskCurrency(Model.BaseSalary)</dd>
+                    </dl>
+                </div>
+            </div>
         </div>
     </div>
 
