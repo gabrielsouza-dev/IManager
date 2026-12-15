@@ -1,6 +1,6 @@
 ﻿namespace IManager.Web.Presentation.ViewModels.JobTitles;
 
-public class IndexJobTitleViewModel
+public class TableJobTitleViewModel
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;

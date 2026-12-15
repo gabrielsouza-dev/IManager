@@ -25,7 +25,7 @@ public class JobTitlesController : Controller
     // GET: JobTitles
     public async Task<IActionResult> Index([FromQuery] string search, [FromQuery] ActiveFilter active = ActiveFilter.Active, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
-        PagedResult<IndexJobTitleViewModel> model;
+        PagedResult<TableJobTitleViewModel> model;
         if (User.IsInRole(Role.Staff))
         {
             model = await _jobTitleService.GetPagedAsync(search, active, page, pageSize);
@@ -146,12 +146,20 @@ public class JobTitlesController : Controller
         [FromQuery] ActiveFilter active = ActiveFilter.Active, [FromQuery] int page = 1, 
         [FromQuery] int pageSize = 10)
     {
-        search = search == null ? string.Empty : search;
+        if(companyId == Guid.Empty) companyId = GetCompanyId();
+
+        PagedResult<TableJobTitleViewModel> model;
+        if (User.IsInRole(Role.Staff))
+        {
+            model = await _jobTitleService.GetPagedAsync(search, active, page, pageSize, companyId);
+        } else
+        {
+            companyId = GetCompanyId();
+            model = await _jobTitleService.GetPagedAsync(search, active, page, pageSize, companyId);
+        }
 
         ViewData["PagedAction"] = nameof(_JobTitlesTable);
         ViewData["CompanyId"] = companyId;
-
-        var model = await _jobTitleService.GetPagedAsync(search, active, page, pageSize, companyId);
 
         return PartialView("_JobTitlesTable", model);
     }

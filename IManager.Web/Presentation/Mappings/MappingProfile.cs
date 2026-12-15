@@ -77,7 +77,7 @@ public class MappingProfile : Profile
     {
         CreateMap<JobTitle, JobTitleViewModel>().ReverseMap();
         CreateMap<JobTitle, EditJobTitleViewModel>().ReverseMap();
-        CreateMap<JobTitle, IndexJobTitleViewModel>()
+        CreateMap<JobTitle, TableJobTitleViewModel>()
             .ForMember(dest => dest.CompanyTradeName, opt => opt.MapFrom(src => src.Department.Company.TradeName))
             .ForMember(dest => dest.CompanyDocumentNumber, opt => opt.MapFrom(src => src.Department.Company.DocumentNumber))
             .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department.Name))

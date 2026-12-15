@@ -93,7 +93,7 @@ public class JobTitleService : IJobTitleService
         return _mapper.Map<JobTitleViewModel?>(entity);
     }
 
-    public async Task<PagedResult<IndexJobTitleViewModel>> GetPagedAsync(string search, ActiveFilter active, int page, int pageSize, Guid? companyId = null)
+    public async Task<PagedResult<TableJobTitleViewModel>> GetPagedAsync(string search, ActiveFilter active, int page, int pageSize, Guid? companyId = null)
     {
         Func<IQueryable<JobTitle>, IQueryable<JobTitle>> query = q =>
         {
@@ -134,9 +134,9 @@ public class JobTitleService : IJobTitleService
 
         var totalCount = await _jobTitleRepository.CountAsync(query);
 
-        IEnumerable<IndexJobTitleViewModel> indexViewModel = await _jobTitleRepository.GetPagedAsync(query, page, pageSize);
+        IEnumerable<TableJobTitleViewModel> indexViewModel = await _jobTitleRepository.GetPagedAsync(query, page, pageSize);
 
-        var pagedViewModel = new PagedResult<IndexJobTitleViewModel>()
+        var pagedViewModel = new PagedResult<TableJobTitleViewModel>()
         {
             Items = indexViewModel,
             Page = page,
