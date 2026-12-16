@@ -146,7 +146,6 @@
 
     document.querySelectorAll('input[name="tabs"]').forEach(tab =>
         tab.addEventListener("change", () => {
-            tableContainer.innerHTML = "";
             loadTable(`${activeUrl()}?companyId=${companyId}`);
         })
     );
