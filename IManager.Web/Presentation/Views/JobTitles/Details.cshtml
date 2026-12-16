@@ -89,4 +89,52 @@
             Voltar
         </a>
     </div>
+
+    <h5 class="mt-4">Usuários</h5>
+
+    <div class="mt-3" id="tableContainer"></div>
 </div>
+
+<script>
+    const tableContainer = document.getElementById("tableContainer");
+    const jobTitleId = "@Model.Id";
+    const tableUrl = "/Users/_UsersTable";
+
+    async function loadTable(url) {
+        try {
+            const response = await fetch(url);
+            setHtml(await response.text());
+        } catch (error) {
+            console.error("Erro ao carregar a tabela:", error);
+        }
+    }
+
+    // innerHTML não executa <script>; recria cada um para o partial funcionar
+    function setHtml(html) {
+        tableContainer.innerHTML = html;
+        tableContainer.querySelectorAll("script").forEach(old => {
+            const s = document.createElement("script");
+            s.textContent = old.textContent;
+            old.replaceWith(s);
+        });
+    }
+
+    // Links de paginação do partial (js-ajax): o href já leva o jobTitleId
+    tableContainer.addEventListener("click", e => {
+        const link = e.target.closest("a.js-ajax");
+        if (!link) return;
+
+        e.preventDefault();
+        loadTable(link.href);
+    });
+
+    // Forms do partial (pesquisa, ativo e pageSize): os hidden do partial mantêm o jobTitleId
+    tableContainer.addEventListener("submit", e => {
+        e.preventDefault();
+        const params = new URLSearchParams(new FormData(e.target));
+        params.set("jobTitleId", jobTitleId);
+        loadTable(`${tableUrl}?${params}`);
+    });
+
+    loadTable(`${tableUrl}?jobTitleId=${jobTitleId}`);
+</script>
