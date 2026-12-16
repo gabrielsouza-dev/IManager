@@ -90,4 +90,77 @@
             Voltar
         </a>
     </div>
+
+    <div class="mt-4 btn-group w-100" role="group">
+        <input type="radio" class="btn-check" name="tabs" id="jobtitles" checked>
+        <label class="btn btn-outline-primary" for="jobtitles">
+            Cargos
+        </label>
+
+        <input type="radio" class="btn-check" name="tabs" id="employees">
+        <label class="btn btn-outline-primary" for="employees">
+            Usuários
+        </label>
+    </div>
+
+    <div class="mt-3" id="tableContainer"></div>
 </div>
+
+<script>
+    const tableContainer = document.getElementById("tableContainer");
+    const departmentId = "@Model.Id";
+
+    // Cada aba aponta para a action da subtabela; o id do setor vai na query
+    const tabs = {
+        jobtitles: "/JobTitles/_JobTitlesTable",
+        employees: "/Users/_UsersTable"
+    };
+
+    function activeUrl() {
+        return tabs[document.querySelector('input[name="tabs"]:checked').id];
+    }
+
+    async function loadTable(url) {
+        try {
+            const response = await fetch(url);
+            setHtml(await response.text());
+        } catch (error) {
+            console.error("Erro ao carregar a tabela:", error);
+        }
+    }
+
+    // innerHTML não executa <script>; recria cada um para o partial funcionar
+    function setHtml(html) {
+        tableContainer.innerHTML = html;
+        tableContainer.querySelectorAll("script").forEach(old => {
+            const s = document.createElement("script");
+            s.textContent = old.textContent;
+            old.replaceWith(s);
+        });
+    }
+
+    document.querySelectorAll('input[name="tabs"]').forEach(tab =>
+        tab.addEventListener("change", () => {
+            loadTable(`${activeUrl()}?departmentId=${departmentId}`);
+        })
+    );
+
+    // Links de paginação do partial (js-ajax): o href já leva o departmentId
+    tableContainer.addEventListener("click", e => {
+        const link = e.target.closest("a.js-ajax");
+        if (!link) return;
+
+        e.preventDefault();
+        loadTable(link.href);
+    });
+
+    // Forms do partial (pesquisa, ativo e pageSize): os hidden do partial mantêm o departmentId
+    tableContainer.addEventListener("submit", e => {
+        e.preventDefault();
+        const params = new URLSearchParams(new FormData(e.target));
+        params.set("departmentId", departmentId);
+        loadTable(`${activeUrl()}?${params}`);
+    });
+
+    loadTable(`${activeUrl()}?departmentId=${departmentId}`);
+</script>
