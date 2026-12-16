@@ -142,27 +142,25 @@ public class JobTitlesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public async Task<IActionResult> _JobTitlesTable([FromQuery] Guid companyId, [FromQuery] string? search, 
-        [FromQuery] ActiveFilter active = ActiveFilter.Active, [FromQuery] int page = 1, 
-        [FromQuery] int pageSize = 10)
+    public async Task<IActionResult> _JobTitlesTable([FromQuery] Guid? companyId, [FromQuery] Guid? departmentId,
+        [FromQuery] string? search, [FromQuery] ActiveFilter active = ActiveFilter.Active,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
-        if(companyId == Guid.Empty) companyId = GetCompanyId();
+        search = search ?? string.Empty;
 
-        PagedResult<TableJobTitleViewModel> model;
-        if (User.IsInRole(Role.Staff))
-        {
-            model = await _jobTitleService.GetPagedAsync(search, active, page, pageSize, companyId);
-        } else
-        {
+        // Só Staff escolhe a empresa; os demais ficam presos à própria
+        if (!User.IsInRole(Role.Staff))
             companyId = GetCompanyId();
-            model = await _jobTitleService.GetPagedAsync(search, active, page, pageSize, companyId);
-        }
+
+        var model = await _jobTitleService.GetPagedAsync(search, active, page, pageSize, companyId, departmentId);
 
         ViewData["PagedAction"] = nameof(_JobTitlesTable);
         ViewData["CompanyId"] = companyId;
+        ViewData["DepartmentId"] = departmentId;
 
         return PartialView("_JobTitlesTable", model);
     }
+
     #region Helpers
     private async Task AddViewBagHierarchyViewModel(CreateJobTitleViewModel model)
     {

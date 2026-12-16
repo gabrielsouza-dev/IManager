@@ -12,12 +12,14 @@ public class UsersController : Controller
     private readonly IAccountService _accountService;
     private readonly IUserService _UserService;
     private readonly IDepartmentService _departmentService;
+    private readonly IPayslipService _payslipService;
 
-    public UsersController(IAccountService accountService, IUserService userService, IDepartmentService departmentService)
+    public UsersController(IAccountService accountService, IUserService userService, IDepartmentService departmentService, IPayslipService payslipService)
     {
         _accountService = accountService;
         _UserService = userService;
         _departmentService = departmentService;
+        _payslipService = payslipService;
     }
 
     // GET: Users
@@ -35,6 +37,42 @@ public class UsersController : Controller
         }
 
         return View(model);
+    }
+
+    public async Task<IActionResult> _UsersTable([FromQuery] Guid? companyId, [FromQuery] Guid? departmentId,
+        [FromQuery] Guid? jobTitleId, [FromQuery] string? search, [FromQuery] ActiveFilter active = ActiveFilter.Active,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        search = search ?? string.Empty;
+
+        // Só Staff escolhe a empresa; os demais ficam presos à própria
+        if (!User.IsInRole(Role.Staff))
+            companyId = GetCompanyId();
+
+        var model = await _UserService.GetPagedAsync(page, pageSize, active, companyId, search, departmentId, jobTitleId);
+
+        ViewData["PagedAction"] = nameof(_UsersTable);
+        ViewData["CompanyId"] = companyId;
+        ViewData["DepartmentId"] = departmentId;
+        ViewData["JobTitleId"] = jobTitleId;
+
+        return PartialView("_UsersTable", model);
+    }
+
+    // Fica aqui e não no PayslipsController, que exige Role.User
+    public async Task<IActionResult> _PayslipsTable([FromQuery] Guid employeeId, [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        if (employeeId == Guid.Empty) return BadRequest();
+
+        Guid? companyId = User.IsInRole(Role.Staff) ? null : GetCompanyId();
+
+        var model = await _payslipService.GetPagedByUserAsync(employeeId, page, pageSize, companyId);
+
+        ViewData["PagedAction"] = nameof(_PayslipsTable);
+        ViewData["EmployeeId"] = employeeId;
+
+        return PartialView("_PayslipsTable", model);
     }
 
     // GET: Users/Details/5
@@ -121,4 +159,6 @@ public class UsersController : Controller
     {
         ViewBag.Departments = await _departmentService.GetDepartmentsHierarchyViewModelAsync(CompanyId);
     }
+
+    private Guid GetCompanyId() => Guid.Parse(User.FindFirst("CompanyId")!.Value);
 }

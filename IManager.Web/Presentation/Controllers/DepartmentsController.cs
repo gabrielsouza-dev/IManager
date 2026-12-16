@@ -29,11 +29,27 @@ public class DepartmentsController : Controller
         }
         else
         {
-            var companyId = Guid.Parse(User.FindFirst("CompanyId")!.Value);
-            model = await _departmentService.GetPagedAsync(search, active, page, pageSize, companyId);
+            model = await _departmentService.GetPagedAsync(search, active, page, pageSize, GetCompanyId());
         }
 
         return View(model);
+    }
+
+    public async Task<IActionResult> _DepartmentsTable([FromQuery] Guid? companyId, [FromQuery] string? search,
+        [FromQuery] ActiveFilter active = ActiveFilter.Active, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        search = search ?? string.Empty;
+
+        // Só Staff escolhe a empresa; os demais ficam presos à própria
+        if (!User.IsInRole(Role.Staff))
+            companyId = GetCompanyId();
+
+        var model = await _departmentService.GetPagedAsync(search, active, page, pageSize, companyId);
+
+        ViewData["PagedAction"] = nameof(_DepartmentsTable);
+        ViewData["CompanyId"] = companyId;
+
+        return PartialView("_DepartmentsTable", model);
     }
 
     // GET: Departments/Details/5
@@ -151,4 +167,6 @@ public class DepartmentsController : Controller
             ViewBag.Companies = companies;
         }
     }
+
+    private Guid GetCompanyId() => Guid.Parse(User.FindFirst("CompanyId")!.Value);
 }

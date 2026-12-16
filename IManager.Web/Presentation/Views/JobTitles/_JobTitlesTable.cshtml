@@ -1,6 +1,7 @@
 ﻿@model PagedResult<TableJobTitleViewModel>
 
 <form method="get" class="d-flex justify-content-between align-items-center mb-3">
+    <partial name="_TableScopeFields" />
     <div>
         <a class="btn btn-sm btn-table" asp-action="Create">
             Criar Novo Cargo
@@ -98,6 +99,7 @@
         </small>
 
         <form method="get" class="m-0 p-0">
+            <partial name="_TableScopeFields" />
             <input type="hidden" name="search" value="@Model.Search" />
             <input type="hidden" name="active" value="@Model.ActiveFilter" />
 
@@ -126,6 +128,7 @@
                         <a class="page-link js-ajax"
                            asp-action="@(ViewData["PagedAction"] ?? "Index")"
                            asp-route-companyId="@(ViewData["CompanyId"])"
+                           asp-route-departmentId="@(ViewData["DepartmentId"])"
                            asp-route-page="@i"
                            asp-route-pageSize="@pageSize"
                            asp-route-search="@Model.Search"

@@ -1,0 +1,83 @@
+﻿@model PagedResult<IndexPayslipViewModel>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Competência</th>
+            <th>Gerado em</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (!Model.Items.Any())
+        {
+            <tr>
+                <td colspan="2" class="text-center">Nenhum holerite disponível.</td>
+            </tr>
+        }
+
+        @foreach (var modelItem in Model.Items)
+        {
+            <tr>
+                <td>@modelItem.CompetenceDate.ToString("MM/yyyy")</td>
+                <td>@modelItem.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@{
+    int total = Model.TotalCount;
+    int pageSize = Model.PageSize;
+    int page = Model.Page;
+
+    int start = total == 0 ? 0 : ((page - 1) * pageSize) + 1;
+    int end = Math.Min(page * pageSize, total);
+
+    var totalPages = (int)Math.Ceiling((double)total / pageSize);
+}
+
+<div class="d-flex justify-content-end align-items-center mt-3 mb-3">
+    <div class="d-flex align-items-center gap-3">
+
+        <small class="text-muted">
+            @if (total > 0)
+            {
+                <span>Mostrando @start–@end de @total registros</span>
+            }
+            else
+            {
+                <span>Nenhum registro encontrado</span>
+            }
+        </small>
+
+        <form method="get" class="m-0 p-0">
+            <partial name="_TableScopeFields" />
+            <select name="pageSize"
+                    class="form-select w-auto"
+                    onchange="this.form.requestSubmit()">
+                @foreach (var size in new[] { 10, 25, 50, 100 })
+                {
+                    <option value="@size" selected="@(size == Model.PageSize)">
+                        @size por página
+                    </option>
+                }
+            </select>
+        </form>
+
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")">
+                        <a class="page-link js-ajax"
+                           asp-action="@(ViewData["PagedAction"])"
+                           asp-route-employeeId="@(ViewData["EmployeeId"])"
+                           asp-route-page="@i"
+                           asp-route-pageSize="@pageSize">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+</div>

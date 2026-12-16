@@ -1,0 +1,8 @@
+﻿@* Mantém o filtro do pai (empresa, setor, cargo, funcionário) quando o form do partial é reenviado por AJAX *@
+@foreach (var key in new[] { "CompanyId", "DepartmentId", "JobTitleId", "EmployeeId" })
+{
+    if (ViewData[key] != null)
+    {
+        <input type="hidden" name="@(char.ToLower(key[0]) + key.Substring(1))" value="@ViewData[key]" />
+    }
+}
