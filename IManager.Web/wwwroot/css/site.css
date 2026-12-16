@@ -466,10 +466,67 @@ button:disabled {
         color: #1a1a2e;
     }
 
+/* Os botões dividem a largura da coluna (a mesma da linha de ícones) */
 .landing-app-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+}
+
+    .landing-app-actions .landing-app-link {
+        flex: 1 1 0;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+.landing-app-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Rótulo e ícones na mesma linha, para o card não crescer e empurrar o rodapé */
+.landing-app-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+}
+
+.landing-app-platforms-title {
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.platform-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #aeb4c7;
+    font-size: 0.8125rem;
+}
+
+.platform-svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.platform-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
 }
 
 .landing-app-link-outline {
@@ -511,6 +568,10 @@ button:disabled {
 
     .landing-app {
         padding: 1.5rem;
+    }
+
+    .landing-app-side {
+        width: 100%;
     }
 
     .landing-app-actions {
@@ -564,6 +625,6 @@ button:disabled {
     }
 
     .landing-app {
-        padding: clamp(1rem, 3vh, 2rem) 2rem;
+        padding: clamp(0.75rem, 2.5vh, 2rem) 2rem;
     }
 }

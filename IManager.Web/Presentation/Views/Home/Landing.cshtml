@@ -52,15 +52,21 @@
                 <h2 class="landing-app-title">Registre o ponto de onde estiver</h2>
                 <p class="landing-app-text">O IMark funciona em várias plataformas e envia cada batida direto para a folha, sem planilhas.</p>
             </div>
-            <div class="landing-app-actions">
-                @if (!string.IsNullOrWhiteSpace(imarkDownloadUrl))
-                {
-                    <a href="@imarkDownloadUrl" target="_blank" rel="noopener" class="landing-app-link">Baixar o app</a>
-                }
-                @if (!string.IsNullOrWhiteSpace(imarkWebUrl))
-                {
-                    <a href="@imarkWebUrl" target="_blank" rel="noopener" class="landing-app-link@(!string.IsNullOrWhiteSpace(imarkDownloadUrl) ? " landing-app-link-outline" : "")">Acessar versão web</a>
-                }
+            <div class="landing-app-side">
+                <div class="landing-app-platforms">
+                    <span class="landing-app-platforms-title">Multiplataforma</span>
+                    <partial name="_PlatformIcons" model="(!string.IsNullOrWhiteSpace(imarkDownloadUrl), !string.IsNullOrWhiteSpace(imarkWebUrl))" />
+                </div>
+                <div class="landing-app-actions">
+                    @if (!string.IsNullOrWhiteSpace(imarkDownloadUrl))
+                    {
+                        <a href="@imarkDownloadUrl" target="_blank" rel="noopener" class="landing-app-link">Baixar o app</a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(imarkWebUrl))
+                    {
+                        <a href="@imarkWebUrl" target="_blank" rel="noopener" class="landing-app-link@(!string.IsNullOrWhiteSpace(imarkDownloadUrl) ? " landing-app-link-outline" : "")">Acessar versão web</a>
+                    }
+                </div>
             </div>
         </div>
     </section>
