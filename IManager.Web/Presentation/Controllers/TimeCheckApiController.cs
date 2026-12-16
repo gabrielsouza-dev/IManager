@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Asn1.Ocsp;
 using System.Security.Claims;
 namespace IManager.Web.Presentation.Controllers;
 
@@ -144,7 +143,7 @@ public class TimeCheckApiController : ControllerBase
             return NotFound();
 
         var timeEntry = await _timeEntryRepository.GetByIdAsync(id, q => q.Include(te => te.Checks));
-        if(timeEntry is null)
+        if (timeEntry is null || timeEntry.EmployeeId != GetUserId())
             return NotFound();
 
         var dto = _mapper.Map<TimeEntryDTO>(timeEntry);
@@ -152,16 +151,30 @@ public class TimeCheckApiController : ControllerBase
     }
 
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-    [HttpDelete("/{id}")]
+    [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var exists = await _timeEntryRepository.ExistsAsync(te => te.Id == id);
+        var userId = GetUserId();
+        var exists = await _timeEntryRepository.ExistsAsync(te => te.Id == id && te.EmployeeId == userId);
         if (id == Guid.Empty || !exists)
             return NotFound();
 
-        await _timeEntryRepository.SoftDeleteAsync(id);
+        await _unitOfWork.BeginTransactionAsync();
 
-        return NoContent();
+        try
+        {
+            await _timeEntryRepository.SoftDeleteAsync(id);
+            await _unitOfWork.CommitAsync();
+
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.RollbackAsync();
+            _logger.LogError(ex, "Erro ao excluir TimeEntry");
+
+            throw;
+        }
     }
 
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
@@ -173,11 +186,29 @@ public class TimeCheckApiController : ControllerBase
             return BadRequest("TimeCheckRequest invalido.");
         }
 
-        var entity = _mapper.Map<TimeCheck>(request);
-        entity.Timestamp = DateTime.SpecifyKind(entity.Timestamp, DateTimeKind.Utc);
+        var timeCheck = await _timeCheckRepository.GetByIdAsync(request.Id, q => q.Include(tc => tc.TimeEntry));
+        if (timeCheck is null || timeCheck.TimeEntry.EmployeeId != GetUserId())
+            return NotFound();
 
-        await _timeCheckRepository.UpdateAsync(entity);
-        return NoContent();
+        _mapper.Map(request, timeCheck);
+        timeCheck.Timestamp = DateTime.SpecifyKind(timeCheck.Timestamp, DateTimeKind.Utc);
+
+        await _unitOfWork.BeginTransactionAsync();
+
+        try
+        {
+            await _timeCheckRepository.UpdateAsync(timeCheck);
+            await _unitOfWork.CommitAsync();
+
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            await _unitOfWork.RollbackAsync();
+            _logger.LogError(ex, "Erro ao atualizar TimeCheck");
+
+            throw;
+        }
     }
 
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
@@ -188,7 +219,7 @@ public class TimeCheckApiController : ControllerBase
         if (original is null)
             return NotFound("TimeEntry não encontrado.");
 
-        if (!ModelState.IsValid && original == null && original!.Id != request.Id)
+        if (!ModelState.IsValid || original.Id != request.Id)
         {
             return BadRequest("TimeCheckRequest invalido.");
         }
@@ -211,7 +242,7 @@ public class TimeCheckApiController : ControllerBase
             check.Id = Guid.NewGuid();
             check.Timestamp = DateTime.SpecifyKind(check.Timestamp, DateTimeKind.Utc);
         }
-        entity.Checks.OrderBy(c => c.Timestamp);
+        entity.Checks = entity.Checks.OrderBy(c => c.Timestamp).ToList();
 
         await _timeEntryRepository.AddAsync(entity);
         return NoContent();
@@ -232,4 +263,6 @@ public class TimeCheckApiController : ControllerBase
         var dto = timeEntry != null? _mapper.Map<TimeEntryDTO>(timeEntry) : new TimeEntryDTO();
         return Ok(dto);
     }
+
+    private Guid GetUserId() => Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
 }
