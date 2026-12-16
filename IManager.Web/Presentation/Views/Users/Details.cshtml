@@ -105,4 +105,52 @@
             Voltar
         </a>
     </div>
+
+    <h5 class="mt-4">Holerites</h5>
+
+    <div class="mt-3" id="tableContainer"></div>
 </div>
+
+<script>
+    const tableContainer = document.getElementById("tableContainer");
+    const employeeId = "@Model.Id";
+    const tableUrl = "/Users/_PayslipsTable";
+
+    async function loadTable(url) {
+        try {
+            const response = await fetch(url);
+            setHtml(await response.text());
+        } catch (error) {
+            console.error("Erro ao carregar a tabela:", error);
+        }
+    }
+
+    // innerHTML não executa <script>; recria cada um para o partial funcionar
+    function setHtml(html) {
+        tableContainer.innerHTML = html;
+        tableContainer.querySelectorAll("script").forEach(old => {
+            const s = document.createElement("script");
+            s.textContent = old.textContent;
+            old.replaceWith(s);
+        });
+    }
+
+    // Links de paginação do partial (js-ajax): o href já leva o employeeId
+    tableContainer.addEventListener("click", e => {
+        const link = e.target.closest("a.js-ajax");
+        if (!link) return;
+
+        e.preventDefault();
+        loadTable(link.href);
+    });
+
+    // Form do partial (pageSize): os hidden do partial mantêm o employeeId
+    tableContainer.addEventListener("submit", e => {
+        e.preventDefault();
+        const params = new URLSearchParams(new FormData(e.target));
+        params.set("employeeId", employeeId);
+        loadTable(`${tableUrl}?${params}`);
+    });
+
+    loadTable(`${tableUrl}?employeeId=${employeeId}`);
+</script>
