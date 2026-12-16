@@ -91,102 +91,48 @@
     </div>
 
     <div class="mt-4 btn-group w-100" role="group">
-        <input type="radio" class="btn-check" name="tabs" id="jobtitles" checked>
+        <input type="radio" class="btn-check" name="tabs" id="departments" checked>
+        <label class="btn btn-outline-primary" for="departments">
+            Setores
+        </label>
+
+        <input type="radio" class="btn-check" name="tabs" id="jobtitles">
         <label class="btn btn-outline-primary" for="jobtitles">
             Cargos
         </label>
 
         <input type="radio" class="btn-check" name="tabs" id="employees">
         <label class="btn btn-outline-primary" for="employees">
-            Funcionarios
+            Usuários
         </label>
     </div>
 
     <div class="mt-3" id="tableContainer"></div>
 </div>
 
-
 <script>
-    const jobtitles = document.getElementById("jobtitles");
-    const employees = document.getElementById("employees");
     const tableContainer = document.getElementById("tableContainer");
+    const companyId = "@Model.Id";
 
-    let currentPage = 1;
-    let currentPageSize = 10;
+    // Cada aba aponta para a action da subtabela; o id da empresa vai na query
+    const tabs = {
+        departments: "/Departments/_DepartmentsTable",
+        jobtitles: "/JobTitles/_JobTitlesTable",
+        employees: "/Users/_UsersTable"
+    };
 
-    function updateTabs() {
-        currentPage = 1;
-        loadTable();
+    function activeUrl() {
+        return tabs[document.querySelector('input[name="tabs"]:checked').id];
     }
 
-    function loadTable() {
-        tableContainer.innerHTML = "";
-
-        if (jobtitles.checked) {
-            fetchJobtitles();
-        } else {
-            fetchEmployees();
+    async function loadTable(url) {
+        try {
+            const response = await fetch(url);
+            setHtml(await response.text());
+        } catch (error) {
+            console.error("Erro ao carregar a tabela:", error);
         }
     }
-
-    function fetchJobtitles() {
-        fetch(`/JobTitles/_JobTitlesTable?companyId=@Model.Id&page=${currentPage}&pageSize=${currentPageSize}`)
-            .then(response => response.text())
-            .then(html => {
-                setHtml(html);
-            })
-            .catch(error =>
-                console.error('Error fetching payrolls:', error)
-            );
-    }
-
-    // ajustar fertch ajax employee
-    function fetchEmployees() {
-        fetch(`/Payrolls/_PayrollProcessedTable?competenceDate=${selectedDate}&page=${currentPage}&pageSize=${currentPageSize}`)
-            .then(response => response.text())
-            .then(html => {
-                tableContainer.innerHTML = html;
-            })
-            .catch(error =>
-                console.error('Error fetching payrolls:', error)
-            );
-    }
-
-    // Paginação dos partials (_AjaxPagination)
-    tableContainer.addEventListener("click", function (e) {
-        const link = e.target.closest("a[data-page]");
-        if (!link) return;
-
-        e.preventDefault();
-        currentPage = parseInt(link.dataset.page);
-        loadTable();
-    });
-
-    tableContainer.addEventListener("change", function (e) {
-        const select = e.target.closest("select[data-page-size]");
-        if (!select) return;
-
-        currentPageSize = parseInt(select.value);
-        currentPage = 1;
-        loadTable();
-    });
-
-    jobtitles.addEventListener("change", updateTabs);
-    employees.addEventListener("change", updateTabs);
-
-    loadTable();
-
-    // intercepta click em class js-ajax (botões de paginação) e faz fetch AJAX
-    tableContainer.addEventListener("click", async e => {
-        const link = e.target.closest('a.js-ajax');
-
-        if (!link) return;
-
-        e.preventDefault();
-
-        const r = await fetch(link.href + '&companyId=@Model.Id');
-        setHtml(await r.text());
-    });
 
     // innerHTML não executa <script>; recria cada um para o partial funcionar
     function setHtml(html) {
@@ -198,12 +144,29 @@
         });
     }
 
-    // Forms do partial (pesquisa, ativo e pageSize) viram AJAX
-    tableContainer.addEventListener("submit", async e => {
+    document.querySelectorAll('input[name="tabs"]').forEach(tab =>
+        tab.addEventListener("change", () => {
+            tableContainer.innerHTML = "";
+            loadTable(`${activeUrl()}?companyId=${companyId}`);
+        })
+    );
+
+    // Links de paginação do partial (js-ajax): o href já leva o companyId
+    tableContainer.addEventListener("click", e => {
+        const link = e.target.closest("a.js-ajax");
+        if (!link) return;
+
+        e.preventDefault();
+        loadTable(link.href);
+    });
+
+    // Forms do partial (pesquisa, ativo e pageSize): os hidden do partial mantêm o companyId
+    tableContainer.addEventListener("submit", e => {
         e.preventDefault();
         const params = new URLSearchParams(new FormData(e.target));
-        params.set("companyId", "@Model.Id");
-        const r = await fetch(`/JobTitles/_JobTitlesTable?${params}`);
-        setHtml(await r.text());
+        params.set("companyId", companyId);
+        loadTable(`${activeUrl()}?${params}`);
     });
+
+    loadTable(`${activeUrl()}?companyId=${companyId}`);
 </script>
