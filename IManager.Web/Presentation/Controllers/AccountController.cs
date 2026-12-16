@@ -103,7 +103,7 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult Login() => View();
+    public IActionResult Login() => ViewOrRedirectHome();
 
     [AllowAnonymous]
     [HttpPost]
@@ -138,7 +138,7 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult ForgotPassword() => View();
+    public IActionResult ForgotPassword() => ViewOrRedirectHome();
 
     [AllowAnonymous]
     [HttpPost]
@@ -167,7 +167,7 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public IActionResult ForgotPasswordPending() => View();
+    public IActionResult ForgotPasswordPending() => ViewOrRedirectHome();
 
     [AllowAnonymous]
     [HttpGet]
@@ -326,4 +326,8 @@ public class AccountController : Controller
         }
     }
     #endregion
+
+    // Páginas públicas de conta não fazem sentido para quem já está logado
+    private IActionResult ViewOrRedirectHome() =>
+        User.Identity!.IsAuthenticated ? RedirectToAction("Index", "Home") : View();
 }
