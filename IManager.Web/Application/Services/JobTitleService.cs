@@ -93,7 +93,7 @@ public class JobTitleService : IJobTitleService
         return _mapper.Map<JobTitleViewModel?>(entity);
     }
 
-    public async Task<PagedResult<TableJobTitleViewModel>> GetPagedAsync(string search, ActiveFilter active, int page, int pageSize, Guid? companyId = null)
+    public async Task<PagedResult<TableJobTitleViewModel>> GetPagedAsync(string search, ActiveFilter active, int page, int pageSize, Guid? companyId = null, Guid? departmentId = null)
     {
         Func<IQueryable<JobTitle>, IQueryable<JobTitle>> query = q =>
         {
@@ -103,6 +103,11 @@ public class JobTitleService : IJobTitleService
             if (companyId.HasValue)
             {
                 q = q.Where(j => j.Department.Company.Id == companyId);
+            }
+
+            if (departmentId.HasValue)
+            {
+                q = q.Where(j => j.DepartmentId == departmentId);
             }
 
             if (!string.IsNullOrWhiteSpace(search))

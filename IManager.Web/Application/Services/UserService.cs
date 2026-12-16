@@ -23,7 +23,8 @@ public class UserService : IUserService
     }
 
     public async Task<PagedResult<IndexUserViewModel>> GetPagedAsync(
-        int page, int pageSize, ActiveFilter active, Guid? companyId = null, string? search = null)
+        int page, int pageSize, ActiveFilter active, Guid? companyId = null, string? search = null,
+        Guid? departmentId = null, Guid? jobTitleId = null)
     {
         Func<IQueryable<UserProfile>, IQueryable<UserProfile>> query = q =>
         {
@@ -35,6 +36,16 @@ public class UserService : IUserService
             if (companyId.HasValue)
             {
                 q = q.Where(u => u.CompanyId == companyId);
+            }
+
+            if (departmentId.HasValue)
+            {
+                q = q.Where(u => u.JobTitle.DepartmentId == departmentId);
+            }
+
+            if (jobTitleId.HasValue)
+            {
+                q = q.Where(u => u.JobTitleId == jobTitleId);
             }
 
             switch (active)

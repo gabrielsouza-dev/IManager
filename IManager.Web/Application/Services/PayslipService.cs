@@ -22,9 +22,19 @@ public class PayslipService : IPayslipService
         return await _payslipsRepository.GetPayslipViewModelAsync(payslipId);
     }
 
-    public async Task<PagedResult<IndexPayslipViewModel>> GetPagedByUserAsync(Guid userId, int page, int pageSize)
+    public async Task<PagedResult<IndexPayslipViewModel>> GetPagedByUserAsync(Guid userId, int page, int pageSize, Guid? companyId = null)
     {
-        Func<IQueryable<Payslip>, IQueryable<Payslip>> query = q => q.Where(p => p.EmployeeId == userId);
+        Func<IQueryable<Payslip>, IQueryable<Payslip>> query = q =>
+        {
+            q = q.Where(p => p.EmployeeId == userId);
+
+            if (companyId.HasValue)
+            {
+                q = q.Where(p => p.Payroll.CompanyId == companyId);
+            }
+
+            return q;
+        };
 
         var totalCount = await _payslipsRepository.CountAsync(query);
 

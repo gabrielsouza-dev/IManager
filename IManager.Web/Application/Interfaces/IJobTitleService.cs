@@ -11,6 +11,6 @@ public interface IJobTitleService
     Task<DetailsJobTitleViewModel?> GetDetailsViewModelByIdAsync(Guid id);
     Task<EditJobTitleViewModel?> GetEditViewModelByIdAsync(Guid id);
     Task<JobTitleViewModel?> GetViewModelByIdAsync(Guid id);
-    Task<PagedResult<TableJobTitleViewModel>> GetPagedAsync(string search, ActiveFilter active, int page, int pageSize, Guid? companyId = null);
+    Task<PagedResult<TableJobTitleViewModel>> GetPagedAsync(string search, ActiveFilter active, int page, int pageSize, Guid? companyId = null, Guid? departmentId = null);
     Task<Result> UpdateAsync(EditJobTitleViewModel model);
 }
