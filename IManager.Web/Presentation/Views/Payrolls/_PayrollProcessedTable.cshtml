@@ -1,5 +1,6 @@
 ﻿@model PagedResult<ProcessedPayrollViewModel>
 
+<div class="table-min-rows">
 <table class="table table-hover align-middle">
     <thead class="table-light">
         <tr>
@@ -36,5 +37,6 @@
         }
     </tbody>
 </table>
+</div>
 
 <partial name="_AjaxPagination" model="@(new AjaxPaginationViewModel(Model.TotalCount, Model.Page, Model.PageSize))" />

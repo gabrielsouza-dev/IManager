@@ -1,5 +1,6 @@
 ﻿@model PagedResult<IndexPayslipViewModel>
 
+<div class="table-min-rows">
 <table class="table table-hover align-middle">
     <thead class="table-light">
         <tr>
@@ -25,6 +26,7 @@
         }
     </tbody>
 </table>
+</div>
 
 @{
     int total = Model.TotalCount;

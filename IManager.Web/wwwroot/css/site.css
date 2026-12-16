@@ -307,6 +307,11 @@ footer {
     table-layout: auto;
 }
 
+/* Reserva a altura do cabeçalho + 10 linhas (2.5625rem = 41px cada, medido na tela), para a tela não pular quando a página tem menos registros */
+.table-min-rows {
+    min-height: calc(11 * 2.5625rem);
+}
+
 .truncate {
     white-space: nowrap;
     overflow: hidden;
