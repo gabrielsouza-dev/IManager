@@ -1,4 +1,7 @@
 ﻿@model PagedResult<TableJobTitleViewModel>
+@{
+    var compact = ViewData["Compact"] as bool? ?? false;
+}
 
 <form method="get" class="d-flex justify-content-between align-items-center mb-3">
     <partial name="_TableScopeFields" />
@@ -33,16 +36,22 @@
         <tr>
             <th>Nome</th>
             <th>Setor</th>
-            @if(User.IsInRole(Role.Staff))
+            @if(User.IsInRole(Role.Staff) && !compact)
             {
                 <th>Empresa</th>
                 <th>CNPJ</th>
             }
-            <th>Perigoso</th>
-            <th>Insalubre</th>
-            <th>Comissionado</th>
+            @if (!compact)
+            {
+                <th>Perigoso</th>
+                <th>Insalubre</th>
+                <th>Comissionado</th>
+            }
             <th>Qnt. Funcionários</th>
-            <th>Horas Diárias</th>
+            @if (!compact)
+            {
+                <th>Horas Diárias</th>
+            }
             <th class="text-center">Ativo</th>
         </tr>
     </thead>
@@ -53,16 +62,22 @@
             <tr data-id="@item.Id" data-active="@item.IsActive">
                 <td>@item.Name</td>
                 <td>@item.DepartmentName</td>
-                @if(User.IsInRole(Role.Staff))
+                @if(User.IsInRole(Role.Staff) && !compact)
                 {
                     <td>@item.CompanyTradeName</td>
                     <td>@MaskHelper.MaskCnpj(item.CompanyDocumentNumber)</td>
                 }
-                <td class="text-center">@(item.IsHazard ? "✅" : "❌")</td>
-                <td class="text-center">@(item.IsUnhealthy ? "✅" : "❌")</td>
-                <td class="text-center">@(item.IsCommissioned ? "✅" : "❌")</td>
+                @if (!compact)
+                {
+                    <td class="text-center">@(item.IsHazard ? "✅" : "❌")</td>
+                    <td class="text-center">@(item.IsUnhealthy ? "✅" : "❌")</td>
+                    <td class="text-center">@(item.IsCommissioned ? "✅" : "❌")</td>
+                }
                 <td class="text-center">@item.EmployeeCount</td>
-                <td class="text-center">@item.DailyHours.ToString(@"hh\:mm")</td>
+                @if (!compact)
+                {
+                    <td class="text-center">@item.DailyHours.ToString(@"hh\:mm")</td>
+                }
                 <td class="text-center">@((item.IsActive) ? "✅" : "❌")</td>
             </tr>
         }

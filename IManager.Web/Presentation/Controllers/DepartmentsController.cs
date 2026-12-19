@@ -40,6 +40,10 @@ public class DepartmentsController : Controller
     {
         search = search ?? string.Empty;
 
+        // Só o Details da empresa manda o filtro do pai (companyId); a paginação e o form o devolvem
+        // pelo _TableScopeFields e pelo asp-route-*, e é assim que o modo compacto persiste
+        var compact = companyId != null;
+
         // Só Staff escolhe a empresa; os demais ficam presos à própria
         if (!User.IsInRole(Role.Staff))
             companyId = GetCompanyId();
@@ -48,6 +52,7 @@ public class DepartmentsController : Controller
 
         ViewData["PagedAction"] = nameof(_DepartmentsTable);
         ViewData["CompanyId"] = companyId;
+        ViewData["Compact"] = compact;
 
         return PartialView("_DepartmentsTable", model);
     }
